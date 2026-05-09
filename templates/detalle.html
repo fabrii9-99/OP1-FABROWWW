@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Detalle Comercial{% endblock %}
+{% block page_title %}Detalle Comercial — Tabla Completa{% endblock %}
+
+{% block content %}
+
+<!-- ── FILTROS ─────────────────────────────────────────────────── -->
+<div class="filter-bar">
+  <div class="filter-bar-title">
+    <i class="bi bi-funnel-fill"></i> Filtros
+  </div>
+  <div class="filter-bar-controls">
+    <div class="filter-group">
+      <label>AÑO</label>
+      <select id="f-year" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for y in options.years %}
+        <option value="{{ y }}">{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>REGIÓN</label>
+      <select id="f-region" class="form-select form-select-sm">
+        <option value="">Todas</option>
+        {% for r in options.regions %}
+        <option value="{{ r }}">{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>CATEGORÍA</label>
+      <select id="f-category" class="form-select form-select-sm">
+        <option value="">Todas</option>
+        {% for c in options.categories %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>SEGMENTO</label>
+      <select id="f-segment" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for s in options.segments %}
+        <option value="{{ s }}">{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn-apply" id="btn-apply">
+      <i class="bi bi-play-fill"></i> Aplicar
+    </button>
+    <button class="btn-reset" id="btn-reset">
+      <i class="bi bi-x-lg"></i> Limpiar
+    </button>
+  </div>
+</div>
+
+<!-- ── INFO CARDS ──────────────────────────────────────────────── -->
+<div class="section-label mb-3">
+  <i class="bi bi-info-circle-fill"></i> Resumen rápido
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="kpi-card" data-color="red">
+      <div class="kpi-icon-wrap"><i class="bi bi-currency-dollar"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Ventas Totales</div>
+        <div class="kpi-value" id="kpi-sales">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card" data-color="orange">
+      <div class="kpi-icon-wrap"><i class="bi bi-graph-up"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Ganancias</div>
+        <div class="kpi-value" id="kpi-profit">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card" data-color="crimson">
+      <div class="kpi-icon-wrap"><i class="bi bi-cart3"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Pedidos</div>
+        <div class="kpi-value" id="kpi-orders">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card" data-color="rose">
+      <div class="kpi-icon-wrap"><i class="bi bi-percent"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Margen</div>
+        <div class="kpi-value" id="kpi-margin">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TABLA COMPLETA ──────────────────────────────────────────── -->
+<div class="section-label">
+  <i class="bi bi-table"></i> Registros Detallados
+</div>
+<div class="table-card">
+  <table id="tablaDetalle" class="table table-hover w-100">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Fecha</th>
+        <th>Cliente</th>
+        <th>Región</th>
+        <th>Categoría</th>
+        <th>Producto</th>
+        <th>Ventas</th>
+        <th>Ganancia</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/datatable.js') }}"></script>
+<script>
+  // KPIs en página de detalle también
+  async function loadKPIs() {
+    const f   = getFilters();
+    const qs  = buildQuery(f);
+    const data = await fetchJSON('/api/kpis' + qs);
+    const fmt = n => '$' + parseFloat(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById('kpi-sales').textContent   = fmt(data.total_sales);
+    document.getElementById('kpi-profit').textContent  = fmt(data.total_profit);
+    document.getElementById('kpi-orders').textContent  = data.total_orders.toLocaleString('es');
+    document.getElementById('kpi-margin').textContent  = data.margin + '%';
+  }
+
+  document.getElementById('btn-apply').addEventListener('click', () => { loadKPIs(); reloadTable(); });
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    ['f-year','f-region','f-category','f-segment'].forEach(id => document.getElementById(id).value = '');
+    loadKPIs(); reloadTable();
+  });
+
+  loadKPIs();
+</script>
+{% endblock %}

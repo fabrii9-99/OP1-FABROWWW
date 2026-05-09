@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Comercial{% endblock %}
+{% block page_title %}Dashboard Comercial Ejecutivo{% endblock %}
+
+{% block content %}
+
+<!-- ── FILTROS ─────────────────────────────────────────────────── -->
+<div class="filter-bar">
+  <div class="filter-bar-title">
+    <i class="bi bi-funnel-fill"></i> Filtros
+  </div>
+  <div class="filter-bar-controls">
+
+    <div class="filter-group">
+      <label>AÑO</label>
+      <select id="f-year" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for y in options.years %}
+        <option value="{{ y }}">{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>REGIÓN</label>
+      <select id="f-region" class="form-select form-select-sm">
+        <option value="">Todas</option>
+        {% for r in options.regions %}
+        <option value="{{ r }}">{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>CATEGORÍA</label>
+      <select id="f-category" class="form-select form-select-sm">
+        <option value="">Todas</option>
+        {% for c in options.categories %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>SEGMENTO</label>
+      <select id="f-segment" class="form-select form-select-sm">
+        <option value="">Todos</option>
+        {% for s in options.segments %}
+        <option value="{{ s }}">{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button class="btn-apply" id="btn-apply">
+      <i class="bi bi-play-fill"></i> Aplicar
+    </button>
+    <button class="btn-reset" id="btn-reset">
+      <i class="bi bi-x-lg"></i> Limpiar
+    </button>
+  </div>
+</div>
+
+<!-- ── KPIs ────────────────────────────────────────────────────── -->
+<div class="section-label">
+  <i class="bi bi-lightning-charge-fill"></i> Indicadores Ejecutivos
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="kpi-card" data-color="red">
+      <div class="kpi-icon-wrap"><i class="bi bi-currency-dollar"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Ventas Totales</div>
+        <div class="kpi-value" id="kpi-sales">—</div>
+        <div class="kpi-sub">ingresos brutos (USD)</div>
+      </div>
+      <div class="kpi-glow"></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="kpi-card" data-color="orange">
+      <div class="kpi-icon-wrap"><i class="bi bi-graph-up"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Ganancias Totales</div>
+        <div class="kpi-value" id="kpi-profit">—</div>
+        <div class="kpi-sub">beneficio neto (USD)</div>
+      </div>
+      <div class="kpi-glow"></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="kpi-card" data-color="crimson">
+      <div class="kpi-icon-wrap"><i class="bi bi-cart3"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Total Pedidos</div>
+        <div class="kpi-value" id="kpi-orders">—</div>
+        <div class="kpi-sub">órdenes únicas</div>
+      </div>
+      <div class="kpi-glow"></div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="kpi-card" data-color="rose">
+      <div class="kpi-icon-wrap"><i class="bi bi-percent"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Margen Rentabilidad</div>
+        <div class="kpi-value" id="kpi-margin">—</div>
+        <div class="kpi-sub">ganancia / ventas</div>
+      </div>
+      <div class="kpi-glow"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── GRÁFICOS FILA 1 ─────────────────────────────────────────── -->
+<div class="section-label">
+  <i class="bi bi-bar-chart-fill"></i> Análisis de Ventas
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-6">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span><i class="bi bi-pie-chart-fill me-2"></i>Ventas por Categoría</span>
+      </div>
+      <div class="chart-card-body">
+        <canvas id="chartCategory"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span><i class="bi bi-map-fill me-2"></i>Ganancias por Región</span>
+      </div>
+      <div class="chart-card-body">
+        <canvas id="chartRegion"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── GRÁFICOS FILA 2 ─────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-7">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span><i class="bi bi-activity me-2"></i>Evolución Mensual de Ventas</span>
+      </div>
+      <div class="chart-card-body" style="min-height:280px">
+        <canvas id="chartMonthly"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span><i class="bi bi-trophy-fill me-2"></i>Top 10 Productos</span>
+      </div>
+      <div class="chart-card-body" style="min-height:280px">
+        <canvas id="chartTop10"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TABLA ───────────────────────────────────────────────────── -->
+<div class="section-label">
+  <i class="bi bi-table"></i> Detalle Comercial
+</div>
+
+<div class="table-card">
+  <table id="tablaDetalle" class="table table-hover w-100">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Fecha</th>
+        <th>Cliente</th>
+        <th>Región</th>
+        <th>Categoría</th>
+        <th>Producto</th>
+        <th>Ventas</th>
+        <th>Ganancia</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/datatable.js') }}"></script>
+{% endblock %}
